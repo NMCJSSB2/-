@@ -1,0 +1,52 @@
+local soundId = "rbxassetid://18286083489"
+
+local imageIds = {
+    "rbxassetid://134337185162559",
+    "rbxassetid://80249014551997"
+}
+local switchTime = 0.03
+local totalDuration = 12
+local numSwitches = math.floor(totalDuration / switchTime)
+
+local function showImageAndSound(player)
+    local playerGui = player:WaitForChild("PlayerGui")
+
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "ImageDisplay"
+    screenGui.ResetOnSpawn = false
+    screenGui.IgnoreGuiInset = true
+    screenGui.DisplayOrder = 999
+    screenGui.Parent = playerGui
+
+    local sound = Instance.new("Sound")
+    sound.SoundId = soundId
+    sound.Volume = 10
+    sound.Parent = player
+    sound.PlaybackSpeed = 1
+    sound.Looped = true
+
+    sound:Play()
+
+    local distortion = Instance.new("DistortionSoundEffect")
+    distortion.Level = 1
+    distortion.Parent = sound
+
+    local imageLabel = Instance.new("ImageLabel")
+    imageLabel.Size = UDim2.new(1, 0, 1.10, 0)
+    imageLabel.Position = UDim2.new(0, 0, 0, -55)
+    imageLabel.Image = imageIds[1]
+    imageLabel.Parent = screenGui
+
+    task.spawn(function()
+        for i = 1, numSwitches do
+            imageLabel.Image = imageIds[(i % 2) + 1]
+            task.wait(switchTime)
+        end
+        screenGui:Destroy()
+        sound:Destroy()
+    end)
+end
+
+for _, player in pairs(game.Players:GetPlayers()) do
+    showImageAndSound(player)
+end
